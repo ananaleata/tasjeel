@@ -376,7 +376,7 @@
     let isProcessing = false;
 
     /**
-     * 1. دالة إرسال وبحث البيانات عبر fetch للعمل على GitHub Pages
+     * 1. دالة إرسال وبحث البيانات عبر GET للعمل بسلاسة على GitHub Pages
      */
     async function submitCheckIn() {
       if (isProcessing) return;
@@ -395,12 +395,8 @@
       resDiv.style.border = "4px solid #ffe0b2";
 
       try {
-        const response = await fetch(SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "search", query: val })
-        });
-
+        const url = `${SCRIPT_URL}?action=search&query=${encodeURIComponent(val)}`;
+        const response = await fetch(url);
         const responseText = await response.text();
         isProcessing = false;
 
@@ -474,121 +470,4 @@
           document.getElementById("modalTitle").innerText = "🔍 تأكيد تحضير المختار";
           document.getElementById("singleNameContainer").style.display = "block";
           document.getElementById("confirmBtn").style.display = "block";
-          document.getElementById("modalVolunteerName").innerText = person.name;
-        };
-        
-        listContainer.appendChild(btn);
-      });
-      
-      document.getElementById("confirmModal").style.display = "flex";
-    }
-
-    /**
-     * 3. دالة تنفيذ التحضير النهائي بعد الضغط على زر التأكيد عبر fetch
-     */
-    async function executeCheckIn() {
-      if (!pendingData || isProcessing) {
-        if (!pendingData) {
-          displayMessage("❌ خطأ: لم يتم تحديد الشخص، يرجى إعادة المحاولة.", "error");
-          closeModal();
-        }
-        return;
-      }
-
-      var dataToSend = pendingData;
-      closeModal();
-      isProcessing = true;
-
-      var resDiv = document.getElementById('result');
-      resDiv.innerHTML = "⏳ جاري التحضير...";
-      resDiv.style.background = "#fff8e1";
-      resDiv.style.color = "#f57f17";
-      resDiv.style.border = "4px solid #ffe0b2";
-
-      try {
-        const response = await fetch(SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "confirm", data: dataToSend })
-        });
-
-        const msg = await response.text();
-        isProcessing = false;
-        displayMessage(msg, "success");
-      } catch (err) {
-        isProcessing = false;
-        displayMessage("❌ خطأ بالتأكيد: " + err.message, "error");
-      }
-
-      document.getElementById('barcodeInput').value = "";
-      document.getElementById('barcodeInput').focus();
-    }
-
-    /**
-     * 4. دالة إغلاق النافذة المنبثقة وإلغاء العملية
-     */
-    function closeModal() {
-      document.getElementById("confirmModal").style.display = "none";
-      pendingData = null;
-      var resDiv = document.getElementById('result');
-      resDiv.innerHTML = "جاهز للتحضير...";
-      resDiv.style.background = "#f8f9fa";
-      resDiv.style.color = "#333";
-      resDiv.style.border = "6px solid #ddd";
-      var inputField = document.getElementById('barcodeInput');
-      inputField.value = "";
-      inputField.focus();
-    }
-
-    /**
-     * 5. دالة عرض وتلوين الرسائل (نجاح، تنبيه، خطأ)
-     */
-    function displayMessage(msg, type) {
-      var resDiv = document.getElementById('result');
-      
-      if (msg.includes("تنبيه") || msg.includes("مسبقاً") || msg.includes("تم تحضير")) {
-        let cleanName = msg.replace(/⚠️|تنبيه[:\s]*|تم تحضير هذا الشخص مسبقاً [:\s]*/g, '').trim();
-        resDiv.innerHTML = `<div style="font-size: 26px; margin-bottom: 8px;">⚠️ تنبيه: تم تحضير هذا الشخص مسبقاً  :</div>` +
-                           `<div style="font-size: 34px; font-weight: 900; color: #b71c1c; margin-top: 5px;">${cleanName || msg}</div>`;
-        resDiv.style.background = "#fff3e0"; 
-        resDiv.style.color = "#e65100";
-        resDiv.style.border = "4px solid #ffe0b2";
-      } else if (type === "success" || msg.includes("نجاح") || msg.includes("تم")) {
-        let cleanName = msg.replace(/✅|تم التحضير بنجاح[:\s]*|نجاح[:\s]*/g, '').trim();
-        resDiv.innerHTML = `<div style="font-size: 26px; margin-bottom: 8px;">✅ تم التحضير بنجاح:</div>` +
-                           `<div style="font-size: 34px; font-weight: 900; color: #1b5e20; margin-top: 5px;">${cleanName || msg}</div>`;
-        resDiv.style.background = "#e8f5e9"; 
-        resDiv.style.color = "#1b5e20";
-        resDiv.style.border = "4px solid #c8e6c9";
-      } else {
-        resDiv.innerHTML = msg;
-        resDiv.style.background = "#ffebee"; 
-        resDiv.style.color = "#b71c1c";
-        resDiv.style.border = "4px solid #ffcdd2";
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", function () {
-      var inputField = document.getElementById("barcodeInput");
-      if (inputField) {
-        inputField.focus();
-        inputField.addEventListener("keydown", function (event) {
-          if (event.key === "Enter" || event.keyCode === 13) {
-            event.preventDefault();
-            submitCheckIn();
-          }
-        });
-      }
-    });
-
-    /**
-     * 6. دالة مسح حقل الإدخال اليدوي وإعادة تفعيل المؤشر
-     */
-    function clearInput() {
-      var input = document.getElementById('barcodeInput');
-      input.value = '';
-      input.focus();
-    }
-  </script>
-</body>
-</html>
+          document.getElementById("modalVolunteerName").innerText =
