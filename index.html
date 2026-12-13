@@ -6,9 +6,6 @@
   <!-- تحكم في مقاسات الشاشة والتجاوب مع الأجهزة الذكية -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>نظام تحضير المدعوين </title>
-  
-  <!-- استدعاء مكتبة قراءة الباركود/الـ QR الخفيفة جداً والآمنة للآيفون -->
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 
   <style>
     /* ========================================================================== */
@@ -18,7 +15,7 @@
       margin: 0;              /* إلغاء الهوامش الخارجية */
       padding: 0;             /* إلغاء الحشوة الداخلية */
       width: 100%;            /* عرض الشاشة بالكامل 100% */
-      min-height: 100vh;        /* أقل ارتفاع يغطي الشاشة */
+      min-height: 100vh;      /* أقل ارتفاع يغطي الشاشة */
       background-color: #ffffff;/* خلفية بيضاء */
       font-family: Arial, sans-serif;
       direction: rtl;
@@ -52,28 +49,28 @@
       text-align: right; 
       box-sizing: border-box;
     }
-    
+
     /* ========================================================================== */
     /* 2. قسم الشعار العلوي                                                         */
     /* ========================================================================== */
     .banner-container {
-  width: 100%;            
-  margin: 0 0 25px 0;     
-  padding: 0;
-  background: #ffffff;
-  overflow: hidden;
-  border-bottom: 3px solid #e0e0e0;
-  text-align: center;
-  box-sizing: border-box;
-}
+      width: 100%;            
+      margin: 0 0 25px 0;     
+      padding: 0;
+      background: #ffffff;
+      overflow: hidden;
+      border-bottom: 3px solid #e0e0e0;
+      text-align: center;
+      box-sizing: border-box;
+    }
 
-.banner-container img {
-  width: 100%;            
-  height: auto;           /* الحفاظ تلقائياً على تناسق أبعاد الصورة الأصلية */
-  object-fit: contain;    /* ضمان ظهور كامل محتوى الصورة بدون أي اقتطاع */
-  display: block;
-  margin: 0 auto;
-}
+    .banner-container img {
+      width: 100%;            
+      height: auto;           /* الحفاظ تلقائياً على تناسق أبعاد الصورة الأصلية */
+      object-fit: contain;    /* ضمان ظهور كامل محتوى الصورة بدون أي اقتطاع */
+      display: block;
+      margin: 0 auto;
+    }
 
     /* تنسيق العنوان الرئيسي */
     h2 { 
@@ -92,39 +89,9 @@
       text-align: center; 
       font-weight: 600;
     }
-    
-    /* ========================================================================== */
-    /* 3. زر الكاميرا للتصوير الفوري والتحليل التلقائي (متوافق 100% مع الآيفون)      */
-    /* ========================================================================== */
-    .cam-label {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      min-height: 180px;          /* [تعديل ارتفاع زر الكاميرا] */
-      background: linear-gradient(135deg, #2e7d32, #1b5e20); /* تدرج أخضر */
-      color: white; 
-      border-radius: 16px; 
-      font-size: 32px;          /* [تعديل حجم خط زر الكاميرا] */
-      font-weight: bold;
-      text-align: center;
-      cursor: pointer;
-      margin-bottom: 25px; 
-      box-shadow: 0 6px 20px rgba(46,125,50,0.4);
-      box-sizing: border-box;
-      padding: 15px;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .cam-label:active { transform: scale(0.98); }
-
-    .cam-icon {
-      font-size: 70px;          /* [تعديل حجم أيقونة الكاميرا 📷] */
-      margin-bottom: 10px; 
-    }
 
     /* ========================================================================== */
-    /* 4. صندوق عرض النتيجة والرسائل                                                */
+    /* 3. صندوق عرض النتيجة والرسائل                                                */
     /* ========================================================================== */
     #result { 
       width: 100%;
@@ -141,7 +108,7 @@
     }
 
     /* ========================================================================== */
-    /* 5. قسم الإدخال اليدوي وأزرار التحكم                                          */
+    /* 4. قسم الإدخال اليدوي وأزرار التحكم                                          */
     /* ========================================================================== */
     .manual-box { 
       width: 100%;
@@ -221,7 +188,7 @@
     .btn-clear:active { background: #9a0007; }
 
     /* ========================================================================== */
-    /* 6. تصميم النافذة المنبثقة للتأكيد وقائمة الأسماء المتعددة                    */
+    /* 5. تصميم النافذة المنبثقة للتأكيد وقائمة الأسماء المتعددة                    */
     /* ========================================================================== */
     .modal-overlay {
       display: none;            /* مخفية افتراضياً */
@@ -319,7 +286,7 @@
     .btn-cancel-modal:hover { background-color: #9a0007; }
 
     /* ========================================================================== */
-    /* 7. تخصيص شاشات الكمبيوتر فقط                                                */
+    /* 6. تخصيص شاشات الكمبيوتر فقط                                                */
     /* ========================================================================== */
     @media (min-width: 1024px) {
       body { background-color: #f0f2f5 !important; }
@@ -334,8 +301,6 @@
       .banner-container img { max-height: 100px !important; }
       h2 { font-size: 24px !important; }
       p { font-size: 16px !important; margin-bottom: 15px !important; }
-      .cam-label { min-height: 90px !important; font-size: 16px !important; margin-bottom: 15px !important; }
-      .cam-icon { font-size: 30px !important; margin-bottom: 5px !important; }
       #result { font-size: 18px !important; padding: 15px !important; margin-bottom: 15px !important; border-width: 3px !important; }
       .manual-box label { font-size: 16px !important; margin-bottom: 5px !important; }
       .manual-note { font-size: 14px !important; margin-bottom: 10px !important; }
@@ -359,14 +324,7 @@
 
     <div class="content-padding">
       <h2>نظام تحضير المدعوين </h2>
-      <p>اضغط على البوكس أدناه لتصوير الباركود أو رفع الصورة</p>
-      
-      <!-- زر الكاميرا المتوافق مع الآيفون (يفتح الكاميرا ويلتقط الصورة ويقوم بتحليلها آلياً) -->
-      <div class="cam-label" onclick="triggerFileInput()">
-        <span class="cam-icon">📷</span>
-        <span>تصوير أو اختيار باركود </span>
-        <input type="file" id="cameraFileInput" accept="image/*" capture="environment" style="display: none;" onchange="handleBarCodeImage(this)">
-      </div>
+      <p>أدخل بيانات المدعو أو المتطوع يدوياً للبحث والتحضير</p>
 
       <!-- صندوق عرض حالة التحضير أو النتائج للمنظم -->
       <div id="result">جاهز للتحضير...</div>
@@ -386,14 +344,14 @@
     </div>
   </div>
 
-  <!-- النافذة المنبثقة (Popup Modal) لمعاينة المتطوع أو اختيار الأسماء المتعددة -->
+  <!-- النافذة المنبثقة (Popup Modal) لمعاينة الشخص أو اختيار الأسماء المتعددة -->
   <div id="confirmModal" class="modal-overlay">
     <div class="modal-box">
       <h3 id="modalTitle">🔍 معاينة الشخص</h3>
       
       <!-- حاوية قائمة الأسماء المتعددة (تظهر فقط عند تكرار رقم الجوال) -->
       <div id="multipleNamesContainer" style="display: none;">
-        <div style="font-size: 22px; color: #555; margin-bottom: 12px; font-weight: 700;">رقم الجوال مكرر، يرجى اختيار اسم المتطوع المقصود:</div>
+        <div style="font-size: 22px; color: #555; margin-bottom: 12px; font-weight: 700;">رقم الجوال مكرر، يرجى اختيار الاسم المقصود:</div>
         <div id="namesList" class="names-list-container"></div>
       </div>
 
@@ -408,94 +366,10 @@
       </div>
     </div>
   </div>
-
-  <!-- عنصر مخفي canvas لمعالجة الصورة وقراءة الباركود برمجياً -->
-  <canvas id="qrCanvas" style="display: none;"></canvas>
   
   <script>
-    // متغير لتخزين بيانات المتطوع مؤقتاً لحين تأكيد التحضير أو إلغائه
+    // متغير لتخزين بيانات الشخص مؤقتاً لحين تأكيد التحضير أو إلغائه
     let pendingData = null;
-
-    /**
-     * دالة مساعدة لتفعيل حقل الملفات عند النقر على بوكس الكاميرا في الآيفون
-     */
-    function triggerFileInput() {
-      var fileInput = document.getElementById('cameraFileInput');
-      if (fileInput) {
-        fileInput.value = ''; // تصفير القيمة لضمان عمل حدث التغيير حتى لو تم اختيار نفس الصورة
-        fileInput.click();
-      }
-    }
-
-    /**
-     * دالة تحليل الصورة المُلتقطة بالآيفون وتحسينها واستخراج قراءة الكود برمجياً باستخدام مكتبة jsQR
-     */
-    function handleBarCodeImage(input) {
-      if (input.files && input.files[0]) {
-        var file = input.files[0];
-        var resDiv = document.getElementById('result');
-        
-        resDiv.innerHTML = "⏳ جاري قراءة وتحليل الباركود من الصورة...";
-        resDiv.style.background = "#fff8e1";
-        resDiv.style.color = "#f57f17";
-        resDiv.style.border = "4px solid #ffe0b2";
-
-        var reader = new FileReader();
-        reader.onload = function(e) {
-          var img = new Image();
-          img.onload = function() {
-            var canvas = document.getElementById('qrCanvas');
-            var ctx = canvas.getContext('2d');
-            
-            // تحسين الأبعاد وتصغير المقاسات بذكاء لتسريع عملية القراءة وضمان عدم استهلاك الذاكرة
-            var maxWidth = 1000;
-            var scale = maxWidth / img.width;
-            if (scale > 1) scale = 1;
-            
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            
-            // محاولة القراءة الأولى العادية
-            var code = jsQR(imageData.data, imageData.width, imageData.height, {
-              inversionAttempts: "attemptBoth",
-            });
-            
-            // إذا لم يتم العثور على الكود، نحاول تحسين التباين (Thresholding) لمحاربة انعكاسات الإضاءة
-            if (!code) {
-              var data = imageData.data;
-              for (var i = 0; i < data.length; i += 4) {
-                var avg = (data[i] + data[i + 1] + data[i + 2]) / 3;
-                var newVal = avg < 128 ? 0 : 255;
-                data[i] = newVal;
-                data[i + 1] = newVal;
-                data[i + 2] = newVal;
-              }
-              code = jsQR(imageData.data, imageData.width, imageData.height, {
-                inversionAttempts: "attemptBoth",
-              });
-            }
-            
-            if (code) {
-              // تم قراءة الباركود بنجاح! وضع القيمة في حقل الإدخال وإرسالها فوراً
-              var barcodeValue = code.data;
-              document.getElementById('barcodeInput').value = barcodeValue;
-              submitCheckIn(); // إرسال الكود للتحقق والتحضير مباشرة
-            } else {
-              resDiv.innerHTML = "❌ لم يتم التعرف على الكود بوضوح، يرجى تقريب الكاميرا أو استخدام الإدخال اليدوي.";
-              resDiv.style.background = "#ffebee";
-              resDiv.style.color = "#b71c1c";
-              resDiv.style.border = "4px solid #ffcdd2";
-              document.getElementById('barcodeInput').focus();
-            }
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-    }
 
     /**
      * 1. دالة إرسال وبحث البيانات: تأخذ النص وتتحقق منه عبر السيرفر
@@ -604,7 +478,7 @@
      */
     function executeCheckIn() {
       if (!pendingData) {
-        displayMessage("❌ خطأ: لم يتم تحديد المتطوع، يرجى إعادة المحاولة.", "error");
+        displayMessage("❌ خطأ: لم يتم تحديد الشخص، يرجى إعادة المحاولة.", "error");
         closeModal();
         return;
       }
@@ -676,32 +550,23 @@
       }
     }
 
-document.addEventListener("DOMContentLoaded", function () {
-
-  var inputField = document.getElementById("barcodeInput");
-
-  if (inputField) {
-
-    inputField.addEventListener("keydown", function (event) {
-
-      if (event.key === "Enter" || event.keyCode === 13) {
-
-        event.preventDefault();
-
-        submitCheckIn();
-
+    document.addEventListener("DOMContentLoaded", function () {
+      var inputField = document.getElementById("barcodeInput");
+      if (inputField) {
+        inputField.focus();
+        inputField.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" || event.keyCode === 13) {
+            event.preventDefault();
+            submitCheckIn();
+          }
+        });
       }
-
     });
-
-  }
-
-});
 
     /**
      * 6. دالة مسح حقل الإدخال اليدوي وإعادة تفعيل المؤشر
      */
-    clearInput = function() {
+    function clearInput() {
       var input = document.getElementById('barcodeInput');
       input.value = '';
       input.focus();
