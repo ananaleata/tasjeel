@@ -244,7 +244,7 @@
     .name-select-btn:hover { background: #dcedc8; border-color: #4caf50; }
 
     .modal-box p {
-      font-size: 38px;          /* [تعديل حجم خط اسم المتطوع داخل النافذة] */
+      font-size: 38px;          /* [تعديل حجم خط اسم المدعو داخل النافذة] */
       margin: 15px 0 30px 0; 
       color: #1b5e20; 
       font-weight: 900; 
@@ -357,7 +357,7 @@
 
       <!-- عرض اسم واحد للتأكيد الفردي -->
       <div id="singleNameContainer">
-        <p id="modalVolunteerName">اسم المتطوع هنا</p>
+        <p id="modalVolunteerName">اسم المدعو هنا</p>
       </div>
 
       <div class="modal-buttons" id="modalButtonsContainer">
@@ -368,74 +368,84 @@
   </div>
   
   <script>
+    // رابط نشر Google Apps Script الخاص بك
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbypEupgVcJtxHxdSvxuViGjtOW-gpbKGwHJiPKGjnxIwgwNpb4BUOiNEW2WNNXqzUG7rA/exec";
+
     // متغير لتخزين بيانات الشخص مؤقتاً لحين تأكيد التحضير أو إلغائه
     let pendingData = null;
+    let isProcessing = false;
 
     /**
-     * 1. دالة إرسال وبحث البيانات: تأخذ النص وتتحقق منه عبر السيرفر
+     * 1. دالة إرسال وبحث البيانات عبر fetch للعمل على GitHub Pages
      */
-    function submitCheckIn() {
+    async function submitCheckIn() {
+      if (isProcessing) return;
       var inputField = document.getElementById('barcodeInput');
       var val = inputField.value.trim();
       if (!val) {
         inputField.focus();
         return;
       }
+
+      isProcessing = true;
       var resDiv = document.getElementById('result');
-      
       resDiv.innerHTML = "⏳ جاري البحث والتحقق...";
       resDiv.style.background = "#fff8e1";
       resDiv.style.color = "#f57f17";
       resDiv.style.border = "4px solid #ffe0b2";
-      
-      google.script.run
-        .withSuccessHandler(function(response) {
-          try {
-            const res = JSON.parse(response);
-            
-            if (res.status === "multiple") {
-              showMultipleNamesModal(res.candidates);
-              resDiv.innerHTML = "⚠️ رقم الجوال مكرر، يرجى اختيار الاسم من القائمة المنبثقة.";
-              resDiv.style.background = "#fff3e0";
-              resDiv.style.color = "#e65100";
-              resDiv.style.border = "4px solid #ffe0b2";
-            } 
-            else if (res.status === "confirm") {
-              pendingData = res;
-              document.getElementById("modalTitle").innerText = "🔍 معاينة المدعوين";
-              document.getElementById("multipleNamesContainer").style.display = "none";
-              document.getElementById("singleNameContainer").style.display = "block";
-              document.getElementById("confirmBtn").style.display = "block";
-              document.getElementById("modalVolunteerName").innerText = res.name;
-              document.getElementById("confirmModal").style.display = "flex";
-              
-              resDiv.innerHTML = "🔍 في انتظار التأكيد...";
-              resDiv.style.background = "#e3f2fd";
-              resDiv.style.color = "#1565c0";
-              resDiv.style.border = "4px solid #bbdefb";
-            } 
-            else {
-              displayMessage(res.message, res.status === "error" ? "error" : "success");
-            }
-          } catch(e) {
-            displayMessage(response, "success");
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "search", query: val })
+        });
+
+        const responseText = await response.text();
+        isProcessing = false;
+
+        try {
+          const res = JSON.parse(responseText);
+
+          if (res.status === "multiple") {
+            showMultipleNamesModal(res.candidates);
+            resDiv.innerHTML = "⚠️ رقم الجوال مكرر، يرجى اختيار الاسم من القائمة المنبثقة.";
+            resDiv.style.background = "#fff3e0";
+            resDiv.style.color = "#e65100";
+            resDiv.style.border = "4px solid #ffe0b2";
+          } else if (res.status === "confirm") {
+            pendingData = res;
+            document.getElementById("modalTitle").innerText = "🔍 معاينة المدعوين";
+            document.getElementById("multipleNamesContainer").style.display = "none";
+            document.getElementById("singleNameContainer").style.display = "block";
+            document.getElementById("confirmBtn").style.display = "block";
+            document.getElementById("modalVolunteerName").innerText = res.name;
+            document.getElementById("confirmModal").style.display = "flex";
+
+            resDiv.innerHTML = "🔍 في انتظار التأكيد...";
+            resDiv.style.background = "#e3f2fd";
+            resDiv.style.color = "#1565c0";
+            resDiv.style.border = "4px solid #bbdefb";
+          } else {
+            displayMessage(res.message, res.status === "error" ? "error" : "success");
           }
-          inputField.value = "";
-          inputField.focus();
-        })
-        .withFailureHandler(function(err) {
-          displayMessage("❌ خطأ في الاتصال: " + err.message, "error");
-          inputField.value = "";
-          inputField.focus();
-        })
-        .processCheckIn(val);
+        } catch (e) {
+          displayMessage(responseText, "success");
+        }
+      } catch (err) {
+        isProcessing = false;
+        displayMessage("❌ خطأ في الاتصال: " + err.message, "error");
+      }
+
+      inputField.value = "";
+      inputField.focus();
     }
 
     /**
      * 2. دالة عرض قائمة الأسماء المتعددة عندما يكون رقم الجوال مكرراً
      */
     function showMultipleNamesModal(candidates) {
-      document.getElementById("modalTitle").innerText = "👥 اختر المتطوع المقصود";
+      document.getElementById("modalTitle").innerText = "👥 اختر المدعو المقصود";
       document.getElementById("singleNameContainer").style.display = "none";
       document.getElementById("confirmBtn").style.display = "none";
       document.getElementById("multipleNamesContainer").style.display = "block";
@@ -474,36 +484,44 @@
     }
 
     /**
-     * 3. دالة تنفيذ التحضير النهائي بعد الضغط على زر التأكيد
+     * 3. دالة تنفيذ التحضير النهائي بعد الضغط على زر التأكيد عبر fetch
      */
-    function executeCheckIn() {
-      if (!pendingData) {
-        displayMessage("❌ خطأ: لم يتم تحديد الشخص، يرجى إعادة المحاولة.", "error");
-        closeModal();
+    async function executeCheckIn() {
+      if (!pendingData || isProcessing) {
+        if (!pendingData) {
+          displayMessage("❌ خطأ: لم يتم تحديد الشخص، يرجى إعادة المحاولة.", "error");
+          closeModal();
+        }
         return;
       }
-      
+
       var dataToSend = pendingData;
       closeModal();
-      
+      isProcessing = true;
+
       var resDiv = document.getElementById('result');
-      resDiv.innerHTML = "⏳ جاري الاعتماد وإرسال الشهادة...";
+      resDiv.innerHTML = "⏳ جاري التحضير...";
       resDiv.style.background = "#fff8e1";
       resDiv.style.color = "#f57f17";
       resDiv.style.border = "4px solid #ffe0b2";
 
-      google.script.run
-        .withSuccessHandler(function(msg) {
-          displayMessage(msg, "success");
-          document.getElementById('barcodeInput').value = "";
-          document.getElementById('barcodeInput').focus();
-        })
-        .withFailureHandler(function(err) {
-          displayMessage("❌ خطأ بالتأكيد: " + err.message, "error");
-          document.getElementById('barcodeInput').value = "";
-          document.getElementById('barcodeInput').focus();
-        })
-        .confirmCheckIn(dataToSend);
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "confirm", data: dataToSend })
+        });
+
+        const msg = await response.text();
+        isProcessing = false;
+        displayMessage(msg, "success");
+      } catch (err) {
+        isProcessing = false;
+        displayMessage("❌ خطأ بالتأكيد: " + err.message, "error");
+      }
+
+      document.getElementById('barcodeInput').value = "";
+      document.getElementById('barcodeInput').focus();
     }
 
     /**
