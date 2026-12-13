@@ -347,7 +347,7 @@
   <!-- النافذة المنبثقة (Popup Modal) لمعاينة الشخص أو اختيار الأسماء المتعددة -->
   <div id="confirmModal" class="modal-overlay">
     <div class="modal-box">
-      <h3 id="modalTitle">🔍 معاينة الشخص</h3>
+      <h3 id="modalTitle">🔍 معاينة المدعوين</h3>
       
       <!-- حاوية قائمة الأسماء المتعددة (تظهر فقط عند تكرار رقم الجوال) -->
       <div id="multipleNamesContainer" style="display: none;">
@@ -402,7 +402,7 @@
             } 
             else if (res.status === "confirm") {
               pendingData = res;
-              document.getElementById("modalTitle").innerText = "🔍 معاينة المتطوع";
+              document.getElementById("modalTitle").innerText = "🔍 معاينة المدعوين";
               document.getElementById("multipleNamesContainer").style.display = "none";
               document.getElementById("singleNameContainer").style.display = "block";
               document.getElementById("confirmBtn").style.display = "block";
