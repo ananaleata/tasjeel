@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html dir="rtl">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <!-- تحكم في مقاسات الشاشة والتجاوب مع الأجهزة الذكية -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>نظام تحضير المدعوين </title>
+  
+  <!-- استدعاء مكتبة قراءة الباركود/الـ QR الخفيفة جداً والآمنة للآيفون -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+  <style>
+    /* ========================================================================== */
+    /* 1. التنسيقات العامة والصفحة الأساسية                                          */
+    /* ========================================================================== */
+    html, body {
+      margin: 0;              /* إلغاء الهوامش الخارجية */
+      padding: 0;             /* إلغاء الحشوة الداخلية */
+      width: 100%;            /* عرض الشاشة بالكامل 100% */
+      min-height: 100vh;        /* أقل ارتفاع يغطي الشاشة */
+      background-color: #ffffff;/* خلفية بيضاء */
+      font-family: Arial, sans-serif;
+      direction: rtl;
+      overflow-x: hidden;     /* منع التمرير الأفقي */
+    }
+
+    /* خلفية جمالية بشعار الفريق في منتصف الشاشة */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 350px;             /* عرض الشعار المائي */
+      height: 350px;            /* ارتفاع الشعار المائي */
+      background-image: url('https://lh3.googleusercontent.com/d/1tdnU-KZwomVo4JNmp2cBnF0nubPDKUMC'); 
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      opacity: 0.04;            /* شفافية خفيفة جداً */
+      z-index: -1;              /* خلف جميع العناصر */
+    }
+
+    /* الحاوية الرئيسية للمحتوى */
+    #center-container { 
+      width: 100% !important; 
+      max-width: 100% !important;
+      min-height: 100vh;
+      margin: 0 !important; 
+      padding: 0 0 50px 0;      /* مسافة سفلية لراحة التصفح */
+      background-color: #ffffff; 
+      text-align: right; 
+      box-sizing: border-box;
+    }
+    
+    /* ========================================================================== */
+    /* 2. قسم الشعار العلوي                                                         */
+    /* ========================================================================== */
+    .banner-container {
+  width: 100%;            
+  margin: 0 0 25px 0;     
+  padding: 0;
+  background: #ffffff;
+  overflow: hidden;
+  border-bottom: 3px solid #e0e0e0;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.banner-container img {
+  width: 100%;            
+  height: auto;           /* الحفاظ تلقائياً على تناسق أبعاد الصورة الأصلية */
+  object-fit: contain;    /* ضمان ظهور كامل محتوى الصورة بدون أي اقتطاع */
+  display: block;
+  margin: 0 auto;
+}
+
+    /* تنسيق العنوان الرئيسي */
+    h2 { 
+      font-size: 40px;          /* [تعديل حجم خط العنوان الرئيسي] */
+      color: #1a237e;           /* لون أزرق غامق */
+      margin: 0 0 10px 0; 
+      text-align: center;
+      font-weight: 800; 
+    }
+    
+    /* تنسيق النصوص التوضيحية */
+    p { 
+      font-size: 30px;          /* [تعديل حجم النص التوضيحي] */
+      color: #555; 
+      margin: 0 0 22px 0; 
+      text-align: center; 
+      font-weight: 600;
+    }
+    
+    /* ========================================================================== */
+    /* 3. زر الكاميرا للتصوير الفوري والتحليل التلقائي (متوافق 100% مع الآيفون)      */
+    /* ========================================================================== */
+    .cam-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 180px;          /* [تعديل ارتفاع زر الكاميرا] */
+      background: linear-gradient(135deg, #2e7d32, #1b5e20); /* تدرج أخضر */
+      color: white; 
+      border-radius: 16px; 
+      font-size: 32px;          /* [تعديل حجم خط زر الكاميرا] */
+      font-weight: bold;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 25px; 
+      box-shadow: 0 6px 20px rgba(46,125,50,0.4);
+      box-sizing: border-box;
+      padding: 15px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cam-label:active { transform: scale(0.98); }
+
+    .cam-icon {
+      font-size: 70px;          /* [تعديل حجم أيقونة الكاميرا 📷] */
+      margin-bottom: 10px; 
+    }
+
+    /* ========================================================================== */
+    /* 4. صندوق عرض النتيجة والرسائل                                                */
+    /* ========================================================================== */
+    #result { 
+      width: 100%;
+      margin-bottom: 25px; 
+      font-size: 35px;          /* [تعديل حجم خط النتيجة] */
+      font-weight: 900; 
+      padding: 40px 20px; 
+      border-radius: 20px; 
+      background: #f8f9fa; 
+      border: 6px solid #ddd;   /* سمك الإطار الخارجي للصندوق */
+      text-align: center;
+      word-break: break-word;
+      box-sizing: border-box;
+    }
+
+    /* ========================================================================== */
+    /* 5. قسم الإدخال اليدوي وأزرار التحكم                                          */
+    /* ========================================================================== */
+    .manual-box { 
+      width: 100%;
+      border-top: 4px dashed #ccc; /* خط فاصل متقطع */
+      padding-top: 25px; 
+      text-align: right;
+      box-sizing: border-box;
+    }
+    
+    .manual-box label {
+      display: block;
+      font-weight: 900;
+      margin-bottom: 8px; 
+      color: #1e4620;
+      font-size: 40px;          /* [تعديل حجم خط عنوان الإدخال] */
+    }
+
+    .manual-note {
+      font-size: 26px;          /* [تعديل حجم خط الملاحظة الإرشادية] */
+      color: #e65100;           /* لون برتقالي بارز */
+      font-weight: 700;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+    
+    input[type="text"] { 
+      width: 100%; 
+      padding: 35px 20px; 
+      font-size: 40px;          /* [تعديل حجم خط الكتابة داخل الحقل] */
+      font-weight: bold;
+      border: 5px solid #1a237e;/* إطار أزرق غامق */
+      border-radius: 20px; 
+      text-align: center; 
+      outline: none;
+      background: #fafafa;
+      box-sizing: border-box;
+      margin-bottom: 20px;
+    }
+    input[type="text"]:focus {
+      border-color: #2e7d32;    /* تغيير لون الإطار للأخضر عند الكتابة */
+      background: #fff;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 15px;                /* مسافة بين الأزرار */
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .btn-action {
+      flex: 2;                  /* مساحة أكبر لزر الإدخال */
+      background: #1a237e;      /* أزرق غامق */
+      color: white; 
+      border: none;
+      padding: 24px;            /* ارتفاع وزيادة حشوة الزر */
+      font-size: 32px;          /* [تعديل حجم خط زر الإدخال] */
+      font-weight: bold;
+      border-radius: 16px; 
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(26,35,126,0.35);
+    }
+    .btn-action:active { background: #0d1442; }
+
+    .btn-clear {
+      flex: 1;                  /* مساحة أصغر لزر المسح */
+      background: #d32f2f;      /* أحمر */
+      color: white; 
+      border: none;
+      padding: 24px; 
+      font-size: 39px;          /* [تعديل حجم خط زر المسح] */
+      font-weight: bold;
+      border-radius: 16px; 
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(211,47,47,0.35);
+    }
+    .btn-clear:active { background: #9a0007; }
+
+    /* ========================================================================== */
+    /* 6. تصميم النافذة المنبثقة للتأكيد وقائمة الأسماء المتعددة                    */
+    /* ========================================================================== */
+    .modal-overlay {
+      display: none;            /* مخفية افتراضياً */
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.6); /* تعتيم الخلفية */
+      justify-content: center;
+      align-items: center;
+      z-index: 1000; 
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .modal-box {
+      background: #fff; 
+      padding: 35px 25px; 
+      border-radius: 20px; 
+      width: 100%;
+      max-width: 550px; 
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      border: 4px solid #1a237e;
+      max-height: 90vh; 
+      overflow-y: auto;
+    }
+    .modal-box h3 {
+      color: #1a237e;
+      margin-top: 0;
+      font-size: 32px;          /* [تعديل حجم خط عنوان النافذة] */
+      font-weight: 900;
+      margin-bottom: 15px;
+    }
+
+    .names-list-container { 
+      display: flex; 
+      flex-direction: column; 
+      gap: 12px; 
+      margin-bottom: 25px; 
+      max-height: 350px; 
+      overflow-y: auto; 
+    }
+    .name-select-btn {
+      background: #f1f8e9; 
+      border: 3px solid #81c784; 
+      color: #1b5e20;
+      padding: 18px; 
+      font-size: 26px;          /* [تعديل حجم خط أزرار الأسماء المتعددة] */
+      font-weight: 800; 
+      border-radius: 14px;
+      cursor: pointer; 
+      text-align: center; 
+    }
+    .name-select-btn:hover { background: #dcedc8; border-color: #4caf50; }
+
+    .modal-box p {
+      font-size: 38px;          /* [تعديل حجم خط اسم المتطوع داخل النافذة] */
+      margin: 15px 0 30px 0; 
+      color: #1b5e20; 
+      font-weight: 900; 
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 15px; 
+      justify-content: center;
+    }
+    
+    .btn-confirm {
+      background-color: #2e7d32;/* زر التأكيد أخضر */
+      color: white;
+      border: none;
+      padding: 20px; 
+      font-size: 24px;          /* [تعديل حجم خط زر التأكيد] */
+      font-weight: bold;
+      border-radius: 14px;
+      cursor: pointer;
+      flex: 1;
+      box-shadow: 0 4px 12px rgba(46,125,50,0.35);
+    }
+    .btn-confirm:hover { background-color: #1b5e20; }
+    
+    .btn-cancel-modal {
+      background-color: #d32f2f;/* زر الإلغاء أحمر */
+      color: white;
+      border: none;
+      padding: 20px; 
+      font-size: 24px;          /* [تعديل حجم خط زر الإلغاء] */
+      font-weight: bold;
+      border-radius: 14px;
+      cursor: pointer;
+      flex: 1;
+      box-shadow: 0 4px 12px rgba(211,47,47,0.35);
+    }
+    .btn-cancel-modal:hover { background-color: #9a0007; }
+
+    /* ========================================================================== */
+    /* 7. تخصيص شاشات الكمبيوتر فقط                                                */
+    /* ========================================================================== */
+    @media (min-width: 1024px) {
+      body { background-color: #f0f2f5 !important; }
+      #center-container {
+        max-width: 600px !important;
+        margin: 20px auto !important;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        border-radius: 20px;
+        background: #ffffff !important;
+        padding: 20px !important;
+      }
+      .banner-container img { max-height: 100px !important; }
+      h2 { font-size: 24px !important; }
+      p { font-size: 16px !important; margin-bottom: 15px !important; }
+      .cam-label { min-height: 90px !important; font-size: 16px !important; margin-bottom: 15px !important; }
+      .cam-icon { font-size: 30px !important; margin-bottom: 5px !important; }
+      #result { font-size: 18px !important; padding: 15px !important; margin-bottom: 15px !important; border-width: 3px !important; }
+      .manual-box label { font-size: 16px !important; margin-bottom: 5px !important; }
+      .manual-note { font-size: 14px !important; margin-bottom: 10px !important; }
+      input[type="text"] { padding: 12px 15px !important; font-size: 18px !important; border-width: 3px !important; margin-bottom: 12px !important; }
+      .btn-action, .btn-clear { padding: 12px !important; font-size: 16px !important; }
+      .modal-box h3 { font-size: 22px !important; }
+      .modal-box p { font-size: 24px !important; margin: 10px 0 20px 0 !important; }
+      .name-select-btn { font-size: 18px !important; padding: 12px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الحاوية الرئيسية للعرض -->
+  <div id="center-container">
+    
+    <!-- قسم الشعار العلوي -->
+    <div class="banner-container">
+      <img src="https://lh3.googleusercontent.com/d/11qfXQCsBEMvqW7JL63ZVOd51N2-WF8IR" alt="شعار فريق عنان العطاء">
+    </div>
+
+    <div class="content-padding">
+      <h2>نظام تحضير المدعوين </h2>
+      <p>اضغط على البوكس أدناه لتصوير الباركود أو رفع الصورة</p>
+      
+      <!-- زر الكاميرا المتوافق مع الآيفون (يفتح الكاميرا ويلتقط الصورة ويقوم بتحليلها آلياً) -->
+      <div class="cam-label" onclick="triggerFileInput()">
+        <span class="cam-icon">📷</span>
+        <span>تصوير أو اختيار باركود </span>
+        <input type="file" id="cameraFileInput" accept="image/*" capture="environment" style="display: none;" onchange="handleBarCodeImage(this)">
+      </div>
+
+      <!-- صندوق عرض حالة التحضير أو النتائج للمنظم -->
+      <div id="result">جاهز للتحضير...</div>
+
+      <!-- قسم الإدخال اليدوي -->
+      <div class="manual-box">
+        <label for="barcodeInput">الإدخال اليدوي:</label>
+        <div class="manual-note">💡 يمكنك إدخال نفس البيانات المسجلة سابقاً (الاسم، الجوال، العضوية، أو الإيميل).</div>
+        <input type="text" id="barcodeInput" placeholder="اكتب هنا..." autocomplete="off">
+        
+        <!-- أزرار الإدخال والمسح السفلية -->
+        <div class="button-group">
+          <button type="button" class="btn-action" onclick="submitCheckIn()">إدخال</button>
+          <button type="button" class="btn-clear" onclick="clearInput()">مسح</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- النافذة المنبثقة (Popup Modal) لمعاينة المتطوع أو اختيار الأسماء المتعددة -->
+  <div id="confirmModal" class="modal-overlay">
+    <div class="modal-box">
+      <h3 id="modalTitle">🔍 معاينة المتطوع</h3>
+      
+      <!-- حاوية قائمة الأسماء المتعددة (تظهر فقط عند تكرار رقم الجوال) -->
+      <div id="multipleNamesContainer" style="display: none;">
+        <div style="font-size: 22px; color: #555; margin-bottom: 12px; font-weight: 700;">رقم الجوال مكرر، يرجى اختيار اسم المتطوع المقصود:</div>
+        <div id="namesList" class="names-list-container"></div>
+      </div>
+
+      <!-- عرض اسم واحد للتأكيد الفردي -->
+      <div id="singleNameContainer">
+        <p id="modalVolunteerName">اسم المتطوع هنا</p>
+      </div>
+
+      <div class="modal-buttons" id="modalButtonsContainer">
+        <button type="button" id="confirmBtn" class="btn-confirm" onclick="executeCheckIn()">تأكيد التحضير</button>
+        <button type="button" id="btn-cancel-modal" class="btn-cancel-modal" onclick="closeModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- عنصر مخفي canvas لمعالجة الصورة وقراءة الباركود برمجياً -->
+  <canvas id="qrCanvas" style="display: none;"></canvas>
+  
+  <script>
+    // متغير لتخزين بيانات المتطوع مؤقتاً لحين تأكيد التحضير أو إلغائه
+    let pendingData = null;
+
+    /**
+     * دالة مساعدة لتفعيل حقل الملفات عند النقر على بوكس الكاميرا في الآيفون
+     */
+    function triggerFileInput() {
+      var fileInput = document.getElementById('cameraFileInput');
+      if (fileInput) {
+        fileInput.value = ''; // تصفير القيمة لضمان عمل حدث التغيير حتى لو تم اختيار نفس الصورة
+        fileInput.click();
+      }
+    }
+
+    /**
+     * دالة تحليل الصورة المُلتقطة بالآيفون وتحسينها واستخراج قراءة الكود برمجياً باستخدام مكتبة jsQR
+     */
+    function handleBarCodeImage(input) {
+      if (input.files && input.files[0]) {
+        var file = input.files[0];
+        var resDiv = document.getElementById('result');
+        
+        resDiv.innerHTML = "⏳ جاري قراءة وتحليل الباركود من الصورة...";
+        resDiv.style.background = "#fff8e1";
+        resDiv.style.color = "#f57f17";
+        resDiv.style.border = "4px solid #ffe0b2";
+
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var img = new Image();
+          img.onload = function() {
+            var canvas = document.getElementById('qrCanvas');
+            var ctx = canvas.getContext('2d');
+            
+            // تحسين الأبعاد وتصغير المقاسات بذكاء لتسريع عملية القراءة وضمان عدم استهلاك الذاكرة
+            var maxWidth = 1000;
+            var scale = maxWidth / img.width;
+            if (scale > 1) scale = 1;
+            
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            
+            // محاولة القراءة الأولى العادية
+            var code = jsQR(imageData.data, imageData.width, imageData.height, {
+              inversionAttempts: "attemptBoth",
+            });
+            
+            // إذا لم يتم العثور على الكود، نحاول تحسين التباين (Thresholding) لمحاربة انعكاسات الإضاءة
+            if (!code) {
+              var data = imageData.data;
+              for (var i = 0; i < data.length; i += 4) {
+                var avg = (data[i] + data[i + 1] + data[i + 2]) / 3;
+                var newVal = avg < 128 ? 0 : 255;
+                data[i] = newVal;
+                data[i + 1] = newVal;
+                data[i + 2] = newVal;
+              }
+              code = jsQR(imageData.data, imageData.width, imageData.height, {
+                inversionAttempts: "attemptBoth",
+              });
+            }
+            
+            if (code) {
+              // تم قراءة الباركود بنجاح! وضع القيمة في حقل الإدخال وإرسالها فوراً
+              var barcodeValue = code.data;
+              document.getElementById('barcodeInput').value = barcodeValue;
+              submitCheckIn(); // إرسال الكود للتحقق والتحضير مباشرة
+            } else {
+              resDiv.innerHTML = "❌ لم يتم التعرف على الكود بوضوح، يرجى تقريب الكاميرا أو استخدام الإدخال اليدوي.";
+              resDiv.style.background = "#ffebee";
+              resDiv.style.color = "#b71c1c";
+              resDiv.style.border = "4px solid #ffcdd2";
+              document.getElementById('barcodeInput').focus();
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    /**
+     * 1. دالة إرسال وبحث البيانات: تأخذ النص وتتحقق منه عبر السيرفر
+     */
+    function submitCheckIn() {
+      var inputField = document.getElementById('barcodeInput');
+      var val = inputField.value.trim();
+      if (!val) {
+        inputField.focus();
+        return;
+      }
+      var resDiv = document.getElementById('result');
+      
+      resDiv.innerHTML = "⏳ جاري البحث والتحقق...";
+      resDiv.style.background = "#fff8e1";
+      resDiv.style.color = "#f57f17";
+      resDiv.style.border = "4px solid #ffe0b2";
+      
+      google.script.run
+        .withSuccessHandler(function(response) {
+          try {
+            const res = JSON.parse(response);
+            
+            if (res.status === "multiple") {
+              showMultipleNamesModal(res.candidates);
+              resDiv.innerHTML = "⚠️ رقم الجوال مكرر، يرجى اختيار الاسم من القائمة المنبثقة.";
+              resDiv.style.background = "#fff3e0";
+              resDiv.style.color = "#e65100";
+              resDiv.style.border = "4px solid #ffe0b2";
+            } 
+            else if (res.status === "confirm") {
+              pendingData = res;
+              document.getElementById("modalTitle").innerText = "🔍 معاينة المتطوع";
+              document.getElementById("multipleNamesContainer").style.display = "none";
+              document.getElementById("singleNameContainer").style.display = "block";
+              document.getElementById("confirmBtn").style.display = "block";
+              document.getElementById("modalVolunteerName").innerText = res.name;
+              document.getElementById("confirmModal").style.display = "flex";
+              
+              resDiv.innerHTML = "🔍 في انتظار التأكيد...";
+              resDiv.style.background = "#e3f2fd";
+              resDiv.style.color = "#1565c0";
+              resDiv.style.border = "4px solid #bbdefb";
+            } 
+            else {
+              displayMessage(res.message, res.status === "error" ? "error" : "success");
+            }
+          } catch(e) {
+            displayMessage(response, "success");
+          }
+          inputField.value = "";
+          inputField.focus();
+        })
+        .withFailureHandler(function(err) {
+          displayMessage("❌ خطأ في الاتصال: " + err.message, "error");
+          inputField.value = "";
+          inputField.focus();
+        })
+        .processCheckIn(val);
+    }
+
+    /**
+     * 2. دالة عرض قائمة الأسماء المتعددة عندما يكون رقم الجوال مكرراً
+     */
+    function showMultipleNamesModal(candidates) {
+      document.getElementById("modalTitle").innerText = "👥 اختر المتطوع المقصود";
+      document.getElementById("singleNameContainer").style.display = "none";
+      document.getElementById("confirmBtn").style.display = "none";
+      document.getElementById("multipleNamesContainer").style.display = "block";
+      
+      var listContainer = document.getElementById("namesList");
+      listContainer.innerHTML = "";
+      
+      candidates.forEach(function(person) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "name-select-btn";
+        btn.innerText = person.name + (person.isAlreadyChecked ? " (تم تحضيره مسبقاً)" : "");
+        
+        btn.onclick = function() {
+          pendingData = {
+            status: "confirm",
+            rowNum: person.row,
+            name: person.name,
+            initiative: person.initiative || "",
+            email: person.email || "",
+            dateStr: person.dateStr || "",
+            hoursStr: person.hoursStr || ""
+          };
+          
+          document.getElementById("multipleNamesContainer").style.display = "none";
+          document.getElementById("modalTitle").innerText = "🔍 تأكيد تحضير المختار";
+          document.getElementById("singleNameContainer").style.display = "block";
+          document.getElementById("confirmBtn").style.display = "block";
+          document.getElementById("modalVolunteerName").innerText = person.name;
+        };
+        
+        listContainer.appendChild(btn);
+      });
+      
+      document.getElementById("confirmModal").style.display = "flex";
+    }
+
+    /**
+     * 3. دالة تنفيذ التحضير النهائي بعد الضغط على زر التأكيد
+     */
+    function executeCheckIn() {
+      if (!pendingData) {
+        displayMessage("❌ خطأ: لم يتم تحديد المتطوع، يرجى إعادة المحاولة.", "error");
+        closeModal();
+        return;
+      }
+      
+      var dataToSend = pendingData;
+      closeModal();
+      
+      var resDiv = document.getElementById('result');
+      resDiv.innerHTML = "⏳ جاري الاعتماد وإرسال الشهادة...";
+      resDiv.style.background = "#fff8e1";
+      resDiv.style.color = "#f57f17";
+      resDiv.style.border = "4px solid #ffe0b2";
+
+      google.script.run
+        .withSuccessHandler(function(msg) {
+          displayMessage(msg, "success");
+          document.getElementById('barcodeInput').value = "";
+          document.getElementById('barcodeInput').focus();
+        })
+        .withFailureHandler(function(err) {
+          displayMessage("❌ خطأ بالتأكيد: " + err.message, "error");
+          document.getElementById('barcodeInput').value = "";
+          document.getElementById('barcodeInput').focus();
+        })
+        .confirmCheckIn(dataToSend);
+    }
+
+    /**
+     * 4. دالة إغلاق النافذة المنبثقة وإلغاء العملية
+     */
+    function closeModal() {
+      document.getElementById("confirmModal").style.display = "none";
+      pendingData = null;
+      var resDiv = document.getElementById('result');
+      resDiv.innerHTML = "جاهز للتحضير...";
+      resDiv.style.background = "#f8f9fa";
+      resDiv.style.color = "#333";
+      resDiv.style.border = "6px solid #ddd";
+      var inputField = document.getElementById('barcodeInput');
+      inputField.value = "";
+      inputField.focus();
+    }
+
+    /**
+     * 5. دالة عرض وتلوين الرسائل (نجاح، تنبيه، خطأ)
+     */
+    function displayMessage(msg, type) {
+      var resDiv = document.getElementById('result');
+      
+      if (msg.includes("تنبيه") || msg.includes("مسبقاً") || msg.includes("تم تحضير")) {
+        let cleanName = msg.replace(/⚠️|تنبيه[:\s]*|تم تحضير هذا الشخص مسبقاً [:\s]*/g, '').trim();
+        resDiv.innerHTML = `<div style="font-size: 26px; margin-bottom: 8px;">⚠️ تنبيه: تم تحضير هذا الشخص مسبقاً  :</div>` +
+                           `<div style="font-size: 34px; font-weight: 900; color: #b71c1c; margin-top: 5px;">${cleanName || msg}</div>`;
+        resDiv.style.background = "#fff3e0"; 
+        resDiv.style.color = "#e65100";
+        resDiv.style.border = "4px solid #ffe0b2";
+      } else if (type === "success" || msg.includes("نجاح") || msg.includes("تم")) {
+        let cleanName = msg.replace(/✅|تم التحضير بنجاح[:\s]*|نجاح[:\s]*/g, '').trim();
+        resDiv.innerHTML = `<div style="font-size: 26px; margin-bottom: 8px;">✅ تم التحضير بنجاح:</div>` +
+                           `<div style="font-size: 34px; font-weight: 900; color: #1b5e20; margin-top: 5px;">${cleanName || msg}</div>`;
+        resDiv.style.background = "#e8f5e9"; 
+        resDiv.style.color = "#1b5e20";
+        resDiv.style.border = "4px solid #c8e6c9";
+      } else {
+        resDiv.innerHTML = msg;
+        resDiv.style.background = "#ffebee"; 
+        resDiv.style.color = "#b71c1c";
+        resDiv.style.border = "4px solid #ffcdd2";
+      }
+    }
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  var inputField = document.getElementById("barcodeInput");
+
+  if (inputField) {
+
+    inputField.addEventListener("keydown", function (event) {
+
+      if (event.key === "Enter" || event.keyCode === 13) {
+
+        event.preventDefault();
+
+        submitCheckIn();
+
+      }
+
+    });
+
+  }
+
+});
+
+    /**
+     * 6. دالة مسح حقل الإدخال اليدوي وإعادة تفعيل المؤشر
+     */
+    clearInput = function() {
+      var input = document.getElementById('barcodeInput');
+      input.value = '';
+      input.focus();
+    }
+  </script>
+</body>
+</html>
