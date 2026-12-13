@@ -389,7 +389,7 @@
   <!-- النافذة المنبثقة (Popup Modal) لمعاينة المتطوع أو اختيار الأسماء المتعددة -->
   <div id="confirmModal" class="modal-overlay">
     <div class="modal-box">
-      <h3 id="modalTitle">🔍 معاينة المتطوع</h3>
+      <h3 id="modalTitle">🔍 معاينة الشخص</h3>
       
       <!-- حاوية قائمة الأسماء المتعددة (تظهر فقط عند تكرار رقم الجوال) -->
       <div id="multipleNamesContainer" style="display: none;">
